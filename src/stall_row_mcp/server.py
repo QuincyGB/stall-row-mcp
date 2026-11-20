@@ -31,6 +31,7 @@ import os
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from .client import (
     DEFAULT_BASE_URL,
@@ -224,7 +225,14 @@ def run_fleet_pass_balance(pass_id: str, client: StallRowClient | None = None) -
 # --- MCP tools ---------------------------------------------------------------
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_wallet_snapshot(address: str) -> dict[str, Any]:
     """Wallet snapshot: balances, tx count, age, contract flag ($0.005).
 
@@ -234,7 +242,14 @@ def stall_wallet_snapshot(address: str) -> dict[str, Any]:
     return run_wallet_snapshot(address)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_allowance_audit(address: str) -> dict[str, Any]:
     """Allowance audit: outstanding ERC-20 approvals and risk ($0.005).
 
@@ -244,7 +259,14 @@ def stall_allowance_audit(address: str) -> dict[str, Any]:
     return run_allowance_audit(address)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_tx_decoder(tx_hash: str) -> dict[str, Any]:
     """Decode one Base transaction hash into plain English ($0.002).
 
@@ -253,7 +275,14 @@ def stall_tx_decoder(tx_hash: str) -> dict[str, Any]:
     return run_tx_decoder(tx_hash)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_gas_oracle() -> dict[str, Any]:
     """Current Base gas prices, slow/standard/fast ($0.001).
 
@@ -262,7 +291,14 @@ def stall_gas_oracle() -> dict[str, Any]:
     return run_gas_oracle()
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_wallet_verdict(address: str) -> dict[str, Any]:
     """Risk screen for one wallet: SAFE / CAUTION / AVOID ($0.02).
 
@@ -274,7 +310,14 @@ def stall_wallet_verdict(address: str) -> dict[str, Any]:
     return run_wallet_verdict(address)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_pre_trade_guard(
     pay_to: str,
     amount: int | None = None,
@@ -299,7 +342,14 @@ def stall_pre_trade_guard(
     return run_pre_trade_guard(pay_to, amount, network, resource)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_tube_search(query: str, max_results: int | None = None) -> dict[str, Any]:
     """Search YouTube; structured results with transcripts ($0.01).
 
@@ -308,7 +358,14 @@ def stall_tube_search(query: str, max_results: int | None = None) -> dict[str, A
     return run_tube_search(query, max_results)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_page_to_markdown(url: str) -> dict[str, Any]:
     """Fetch a web page as clean markdown ($0.01).
 
@@ -317,7 +374,14 @@ def stall_page_to_markdown(url: str) -> dict[str, Any]:
     return run_page_to_markdown(url)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_repo_vitals(repo: str) -> dict[str, Any]:
     """GitHub repo health: stars, activity, maintenance signals ($0.005).
 
@@ -326,7 +390,14 @@ def stall_repo_vitals(repo: str) -> dict[str, Any]:
     return run_repo_vitals(repo)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_price_check(keywords: str, description: str | None = None) -> dict[str, Any]:
     """Pricing comps for an x402 listing ($0.05).
 
@@ -337,7 +408,14 @@ def stall_price_check(keywords: str, description: str | None = None) -> dict[str
     return run_price_check(keywords, description)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_card_smith(
     mode: str = "generate",
     name: str | None = None,
@@ -356,7 +434,14 @@ def stall_card_smith(
                           skills=skills, card=card)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_job_scout(
     capabilities: list[str] | None = None, limit: int | None = None
 ) -> dict[str, Any]:
@@ -369,7 +454,14 @@ def stall_job_scout(
     return run_job_scout(capabilities, limit)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_recheck(
     url: str, watch_id: str | None = None, pack_id: str | None = None
 ) -> dict[str, Any]:
@@ -382,7 +474,14 @@ def stall_recheck(
     return run_recheck(url, watch_id, pack_id)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_index_changes(
     resource_contains: str | None = None,
     pay_to: str | None = None,
@@ -400,7 +499,14 @@ def stall_index_changes(
     return run_index_changes(resource_contains, pay_to, service_name, limit)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_orchestrate(
     address: str,
     service_url: str,
@@ -418,7 +524,14 @@ def stall_orchestrate(
     return run_orchestrate(address, service_url, listing_url, chain)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_sign_read(
     url: str,
     declared_method: str | None = None,
@@ -443,7 +556,14 @@ def stall_sign_read(
     )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_score_book(
     url: str | None = None,
     origin: str | None = None,
@@ -462,7 +582,14 @@ def stall_score_book(
     return run_score_book(url, origin, pay_to)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_guard(url: str) -> dict[str, Any]:
     """Pre-pay verdict for one x402 endpoint: PROCEED / CAUTION / ABORT ($0.01).
 
@@ -476,7 +603,14 @@ def stall_guard(url: str) -> dict[str, Any]:
     return run_guard(url)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_recheck_feed(
     since_seq: int | None = None,
     watch_id: str | None = None,
@@ -496,7 +630,14 @@ def stall_recheck_feed(
     return run_recheck_feed(since_seq, watch_id, url, limit)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=True,
+    )
+)
 def stall_recheck_pack(url: str) -> dict[str, Any]:
     """Buy a Recheck Pack: 250 change-checks for ONE endpoint ($1.00).
 
@@ -507,7 +648,14 @@ def stall_recheck_pack(url: str) -> dict[str, Any]:
     return run_recheck_pack(url)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=True,
+    )
+)
 def stall_fleet_pass() -> dict[str, Any]:
     """Buy a Fleet Pass: a $5.00 prepaid fleet balance (90 days).
 
@@ -518,7 +666,14 @@ def stall_fleet_pass() -> dict[str, Any]:
     return run_fleet_pass()
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_recheck_pack_balance(pack_id: str) -> dict[str, Any]:
     """Free: remaining balance of a Recheck Pack.
 
@@ -527,7 +682,14 @@ def stall_recheck_pack_balance(pack_id: str) -> dict[str, Any]:
     return run_recheck_pack_balance(pack_id)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def stall_fleet_pass_balance(pass_id: str) -> dict[str, Any]:
     """Free: status and remaining term of a Fleet Pass.
 

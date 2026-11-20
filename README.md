@@ -7,7 +7,8 @@
 > list-smith-mcp and lock-smith-mcp wrappers.
 
 MCP server for **[StallRow](https://stall-row-production.up.railway.app)**
-— the "Verdict Row" utility stall: 17 pay-per-call tools for agents,
+— the "Verdict Row" utility stall: 20 pay-per-call tools (plus 3 free
+balance/feed reads) for agents,
 sold over [x402](https://www.x402.org) in **USDC on Base**, no account,
 no API key. Wallet snapshots and verdicts, a buyer-side Pre-Trade
 Guard, web/YouTube/repo utilities, continuous re-checks of catalogued
@@ -46,6 +47,14 @@ Base, EIP-712) → paid retry — using **your** agent wallet.
 | `stall_score_book` | Track record for one resource / origin / payTo from StallRow's own stores | $0.01 |
 | `stall_guard` | Pre-pay verdict for one x402 endpoint (sign + bad-payTo registry + history): PROCEED / CAUTION / ABORT | $0.01 |
 | `stall_recheck_feed` | Free read of the Recheck feed v2 — hash-chained envelopes with a `since_seq` cursor | free |
+
+Coverage note (audited 2026-11-19 against the fleet route inventory):
+this wrapper covers 20 of StallRow's 42 priced routes — the original
+utility row plus the inspector toolkit. The 22 newer/niche routes
+(fleet-check, counterparty-report, ledger-dataset, toolkit/pack,
+video/transcript tools, batch variants, and similar) are not yet
+wrapped; they remain callable directly over x402 HTTP, and via
+StallRow's hosted MCP endpoint for routes priced ≤ $0.05.
 
 Verdicts are automated checks over public data — sanctions screens,
 catalog history, chain reads — with the evidence attached. A flag is a
