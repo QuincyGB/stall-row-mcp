@@ -2,7 +2,7 @@
  "x402Version": 2,
  "error": "Payment required",
  "resource": {
-  "url": "https://stall-row.verdictrow.com/v1/sign-read",
+  "url": "https://stall-row.verdictrow.com/v1/guard",
   "description": "A trust verdict for one Base wallet: OFAC SDN exact-match against a dated snapshot, wallet age, activity level, and an address-poisoning scan of its recent token transfers, combined into SAFE, CAUTION, or AVOID with a 0-100 score and itemized reasons. Use this when an agent must decide whether a wallet is safe to pay or take instructions from.",
   "mimeType": "application/json",
   "serviceName": "stall-row",

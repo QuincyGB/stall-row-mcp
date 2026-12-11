@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "description": "StallRow x402 tools: 53 sub-$5 wallet, verdict and utility routes, USDC on Base",
+  "description": "StallRow x402 tools: 30 wallet, verdict, company-lookup and utility routes, USDC on Base",
   "name": "io.github.QuincyGB/stall-row-mcp",
   "packages": [
     {
@@ -39,7 +39,7 @@
       "transport": {
         "type": "stdio"
       },
-      "version": "0.1.3"
+      "version": "0.2.0"
     }
   ],
   "repository": {
@@ -47,5 +47,5 @@
     "url": "https://github.com/QuincyGB/stall-row-mcp"
   },
   "title": "StallRow",
-  "version": "0.1.3"
+  "version": "0.2.0"
 }

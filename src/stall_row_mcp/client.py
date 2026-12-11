@@ -26,9 +26,8 @@ debugging a payment wants, and httpx.MockTransport keeps the whole flow
 testable without a network. Signing is local; the private key comes from
 the operator's own environment and never leaves the machine.
 
-This wrapper covers StallRow's 53 sub-$5 priced routes from one host
-(the inspector toolkit — sign-read, score-book, guard — included;
-$5-and-up prepaid pass purchases are deliberately not wrapped),
+This wrapper covers 30 of StallRow's 31 priced routes from one host
+(the $5 Fleet Pass purchase is deliberately not wrapped),
 plus free reads (pack balance and the Recheck feed v2). Each
 route's spend guard
 defaults to that route's known price (ROUTE_PRICES, mirroring the
@@ -63,54 +62,31 @@ ROUTE_PRICES: dict[str, int] = {
     "/v1/tx-decoder": 5_000,
     "/v1/gas-oracle": 5_000,
     "/v1/wallet-verdict": 20_000,
-    "/v1/pre-trade-guard": 5_000,
+    "/v1/tube-search": 5_000,
+    "/v1/page-to-markdown": 5_000,
+    "/v1/video-details": 5_000,
+    "/v1/video-transcript": 5_000,
+    "/v1/repo-vitals": 5_000,
+    "/v1/price-check": 30_000,
+    "/v1/card-smith": 30_000,
+    "/v1/recheck": 5_000,
+    "/v1/index/history": 10_000,
+    "/v1/orchestrate": 100_000,
     "/v1/counterparty-report": 100_000,
-    "/v1/counterparty-report/deep": 250_000,
-    "/v1/counterparty-report/refresh": 50_000,
-    "/v1/counterparty-report/batch": 500_000,
     "/v1/counterparty-watch": 30_000,
     "/v1/sanctions-check": 30_000,
     "/v1/wallet-ping": 5_000,
     "/v1/liquidity-check": 30_000,
     "/v1/pre-trade-pack": 100_000,
     "/v1/due-diligence-pack": 100_000,
-    "/v1/grade-my-stall": 5_000,
     "/v1/receipt-verify": 2_000,
-    "/v1/flagged-paytos": 5_000,
-    "/v1/agent-card-verify": 5_000,
-    "/v1/tube-search": 5_000,
-    "/v1/page-to-markdown": 5_000,
-    "/v1/video-details": 5_000,
-    "/v1/video-transcript": 5_000,
-    "/v1/page-metadata": 5_000,
-    "/v1/feed-digest": 10_000,
-    "/v1/url-unshorten": 5_000,
-    "/v1/tube-search/batch": 30_000,
-    "/v1/page-to-markdown/batch": 30_000,
-    "/v1/repo-vitals": 5_000,
-    "/v1/repo-readme": 5_000,
-    "/v1/price-check": 30_000,
-    "/v1/card-smith": 30_000,
-    "/v1/job-scout": 30_000,
-    "/v1/recheck": 5_000,
-    "/v1/recheck/plus": 30_000,
-    "/v1/alert-pack": 100_000,
-    "/v1/watch-subscription": 300_000,
-    "/v1/index/changes": 30_000,
-    "/v1/index/history": 10_000,
-    "/v1/orchestrate": 100_000,
-    "/v1/orchestrate/deep": 250_000,
     "/v1/recheck/pack": 100_000,
     "/v1/fleet-check": 30_000,
     "/v1/fleet-check/pack": 100_000,
-    "/v1/sign-read": 10_000,
-    "/v1/score-book": 10_000,
     "/v1/guard": 10_000,
-    "/v1/physical": 30_000,
-    "/v1/payto-pin/verify": 10_000,
-    "/v1/toolkit/pack": 100_000,
-    "/v1/ledger-dataset": 30_000,
     "/v1/ledger-dataset/full": 100_000,
+    "/v1/payto-pin/verify": 10_000,
+    "/v1/company-lookup": 30_000,
 }
 
 BASE_NETWORK = "eip155:8453"
@@ -414,21 +390,6 @@ class StallRowClient:
     def wallet_verdict(self, address: str) -> dict:
         return self._call_paid("/v1/wallet-verdict", {"address": address})
 
-    def pre_trade_guard(
-        self,
-        pay_to: str,
-        amount: int | None = None,
-        network: str | None = None,
-        resource: str | None = None,
-    ) -> dict:
-        body: dict[str, Any] = {"pay_to": pay_to}
-        if amount is not None:
-            body["amount"] = amount
-        if network:
-            body["network"] = network
-        if resource:
-            body["resource"] = resource
-        return self._call_paid("/v1/pre-trade-guard", body)
 
     def tube_search(self, query: str, max_results: int | None = None) -> dict:
         body: dict[str, Any] = {"query": query}
@@ -453,15 +414,6 @@ class StallRowClient:
         body.update({k: v for k, v in fields.items() if v is not None})
         return self._call_paid("/v1/card-smith", body)
 
-    def job_scout(
-        self, capabilities: list | None = None, limit: int | None = None
-    ) -> dict:
-        body: dict[str, Any] = {}
-        if capabilities is not None:
-            body["capabilities"] = capabilities
-        if limit is not None:
-            body["limit"] = limit
-        return self._call_paid("/v1/job-scout", body)
 
     def recheck(
         self, url: str, watch_id: str | None = None, pack_id: str | None = None
@@ -473,23 +425,6 @@ class StallRowClient:
             body["pack_id"] = pack_id
         return self._call_paid("/v1/recheck", body)
 
-    def index_changes(
-        self,
-        resource_contains: str | None = None,
-        pay_to: str | None = None,
-        service_name: str | None = None,
-        limit: int | None = None,
-    ) -> dict:
-        body: dict[str, Any] = {}
-        if resource_contains:
-            body["resource_contains"] = resource_contains
-        if pay_to:
-            body["pay_to"] = pay_to
-        if service_name:
-            body["service_name"] = service_name
-        if limit is not None:
-            body["limit"] = limit
-        return self._call_paid("/v1/index/changes", body)
 
     def orchestrate(
         self,
@@ -507,42 +442,15 @@ class StallRowClient:
             body["chain"] = chain
         return self._call_paid("/v1/orchestrate", body)
 
-    def sign_read(
-        self,
-        url: str,
-        declared_method: str | None = None,
-        declared_amount: str | None = None,
-        declared_pay_to: str | None = None,
-        declared_network: str | None = None,
-    ) -> dict:
-        body: dict[str, Any] = {"url": url}
-        if declared_method:
-            body["declared_method"] = declared_method
-        if declared_amount:
-            body["declared_amount"] = declared_amount
-        if declared_pay_to:
-            body["declared_pay_to"] = declared_pay_to
-        if declared_network:
-            body["declared_network"] = declared_network
-        return self._call_paid("/v1/sign-read", body)
-
-    def score_book(
-        self,
-        url: str | None = None,
-        origin: str | None = None,
-        pay_to: str | None = None,
-    ) -> dict:
-        body: dict[str, Any] = {}
-        if url:
-            body["url"] = url
-        if origin:
-            body["origin"] = origin
-        if pay_to:
-            body["pay_to"] = pay_to
-        return self._call_paid("/v1/score-book", body)
 
     def guard(self, url: str) -> dict:
         return self._call_paid("/v1/guard", {"url": url})
+
+    def company_lookup(self, query: str, country: str | None = None) -> dict:
+        body: dict[str, Any] = {"query": query}
+        if country is not None:
+            body["country"] = country
+        return self._call_paid("/v1/company-lookup", body)
 
     def recheck_pack(self, url: str) -> dict:
         return self._call_paid("/v1/recheck/pack", {"url": url})
@@ -597,7 +505,6 @@ class StallRowClient:
 
     def recheck_pack_balance(self, pack_id: str) -> dict:
         return self._call_free("/v1/recheck/pack-balance", {"pack_id": pack_id})
-
 
 
 def _safe_json(response: httpx.Response) -> Any:

@@ -1,10 +1,9 @@
-"""Inspector-toolkit tools: sign-read / score-book / guard ($0.01 each)
-plus the free Recheck feed v2 read. All payments are mocked — httpx
+"""Guard ($0.01) plus the free Recheck feed v2 read. All payments are mocked — httpx
 MockTransport, throwaway signer — exactly like test_client.py. The
 response fixtures are the service's own published output examples
 (app/discovery.py ROUTES in QuincyGB/stall-row); the 402 fixture is
 the real production challenge shape with the amount set to the
-toolkit price (10000 units = $0.01).
+guard price (10000 units = $0.01).
 """
 
 from __future__ import annotations
@@ -22,20 +21,16 @@ from stall_row_mcp.schemas import ROUTE_SCHEMAS
 from stall_row_mcp.server import (
     run_guard,
     run_recheck_feed,
-    run_score_book,
-    run_sign_read,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CHALLENGE = json.loads((FIXTURES / "toolkit_payment_required.json").read_text())
-SIGN_READ = json.loads((FIXTURES / "sign_read_example.json").read_text())
-SCORE_BOOK = json.loads((FIXTURES / "score_book_example.json").read_text())
 GUARD = json.loads((FIXTURES / "guard_example.json").read_text())
 TARGET = "https://example.com/v1/verdict"
 
 
 def _req() -> httpx.Request:
-    return httpx.Request("POST", "https://example.test/v1/sign-read")
+    return httpx.Request("POST", "https://example.test/v1/guard")
 
 
 def challenge_response(challenge: dict) -> httpx.Response:
@@ -63,10 +58,8 @@ def mock_client(recorder: Recorder, **kwargs) -> StallRowClient:
 # --- schemas: the examples satisfy the published output contracts -----------
 
 
-def test_toolkit_examples_satisfy_output_schemas():
+def test_guard_example_satisfy_output_schemas():
     for path, example in (
-        ("/v1/sign-read", SIGN_READ),
-        ("/v1/score-book", SCORE_BOOK),
         ("/v1/guard", GUARD),
     ):
         for key in ROUTE_SCHEMAS[path]["output"]["required"]:
@@ -88,37 +81,7 @@ def test_guard_no_signer_returns_structured_error():
 # --- paid flows at exactly $0.01 ----------------------------------------------
 
 
-def test_sign_read_paid_flow_uses_toolkit_price_and_body():
-    account = Account.create()
-    ok = httpx.Response(200, json=SIGN_READ, request=_req())
-    recorder = Recorder([challenge_response(CHALLENGE), ok])
-    client = mock_client(recorder, account=account)
-
-    result = run_sign_read(
-        TARGET, declared_amount="5000", client=client
-    )
-    assert result["challenge_found"] is True
-    body = json.loads(recorder.requests[0].content)
-    assert body == {"url": TARGET, "declared_amount": "5000"}
-    payload = json.loads(
-        base64.b64decode(recorder.requests[1].headers["PAYMENT-SIGNATURE"])
-    )
-    assert payload["accepted"]["amount"] == "10000"  # $0.01 toolkit price
-    assert payload["payload"]["authorization"]["value"] == "10000"
-
-
-def test_score_book_paid_flow_sends_exactly_one_target():
-    account = Account.create()
-    ok = httpx.Response(200, json=SCORE_BOOK, request=_req())
-    recorder = Recorder([challenge_response(CHALLENGE), ok])
-    client = mock_client(recorder, account=account)
-
-    result = run_score_book(url=TARGET, client=client)
-    assert result["found"] is True
-    assert json.loads(recorder.requests[0].content) == {"url": TARGET}
-
-
-def test_toolkit_spend_guard_refuses_above_10000():
+def test_guard_spend_guard_refuses_above_10000():
     expensive = json.loads(json.dumps(CHALLENGE))
     expensive["accepts"][0]["amount"] = "10001"
     recorder = Recorder([challenge_response(expensive)])

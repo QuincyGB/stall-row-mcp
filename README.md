@@ -7,14 +7,14 @@
 > list-smith-mcp and lock-smith-mcp wrappers.
 
 MCP server for **[StallRow](https://stall-row.verdictrow.com)**
-— the "Verdict Row" utility stall: 53 sub-$5 pay-per-call tools (plus 2 free
+— the "Verdict Row" utility stall: 30 pay-per-call tools (plus 2 free
 balance/feed reads) for agents,
 sold over [x402](https://www.x402.org) in **USDC on Base**, no account,
-no API key. Wallet snapshots and verdicts, a buyer-side Pre-Trade
-Guard, web/YouTube/repo utilities, continuous re-checks of catalogued
-x402 listings, the Verdict Index change feed, and the fleet's bulk
-products (Recheck Packs, Orchestrate). $5-and-up prepaid pass
-purchases are deliberately not wrapped.
+no API key. Wallet snapshots and verdicts, company lookup,
+web/YouTube/repo utilities, continuous re-checks of catalogued
+x402 listings, Verdict Index history, and the fleet's bulk
+products (Recheck Packs, Orchestrate). The $5 Fleet Pass purchase
+(the 31st priced route) is deliberately not wrapped.
 
 This package gives any MCP host (Claude Desktop, Cursor, …) native
 tools that handle the full x402 v2 payment flow themselves — 402
@@ -30,26 +30,22 @@ Base, EIP-712) → paid retry — using **your** agent wallet.
 | `stall_tx_decoder` | Decode one Base tx hash into plain English | $0.005 |
 | `stall_gas_oracle` | Current Base gas prices (slow / standard / fast) | $0.005 |
 | `stall_wallet_verdict` | Wallet risk screen: SAFE / CAUTION / AVOID with reasons | $0.02 |
-| `stall_pre_trade_guard` | Screen an x402 payTo *before* paying it: PROCEED / CAUTION / ABORT | $0.005 |
 | `stall_tube_search` | YouTube search with transcripts | $0.005 |
 | `stall_page_to_markdown` | Fetch a web page as clean markdown | $0.005 |
 | `stall_repo_vitals` | GitHub repo health signals | $0.005 |
 | `stall_price_check` | Pricing comps for an x402 listing from the live catalog | $0.03 |
 | `stall_card_smith` | Generate or grade an agent card (agent-card.json) | $0.03 |
-| `stall_job_scout` | Open agent-job digest filtered by capability | $0.03 |
 | `stall_recheck` | Re-check one catalogued x402 URL (payability + drift) | $0.005 |
-| `stall_index_changes` | Verdict Index change feed (new/changed/removed, rotations) | $0.03 |
 | `stall_orchestrate` | Full due-diligence battery on one x402 endpoint | $0.10 |
 | `stall_recheck_pack` | Buy a Recheck Pack — 250 checks for one endpoint | $0.10 |
 | `stall_recheck_pack_balance` | Free balance read for a Recheck Pack | free |
-| `stall_sign_read` | Read one x402 endpoint's 402 sign: both wire formats parsed, exact decimals, declared-vs-live mismatches, Python/TS SDK verdicts | $0.01 |
-| `stall_score_book` | Track record for one resource / origin / payTo from StallRow's own stores | $0.01 |
 | `stall_guard` | Pre-pay verdict for one x402 endpoint (sign + bad-payTo registry + history): PROCEED / CAUTION / ABORT | $0.01 |
+| `stall_company_lookup` | Resolve a company name, ticker, CIK, or LEI via SEC EDGAR, GLEIF, Wikidata, and OpenAlex (`query` required, optional 2-letter `country`) | $0.03 |
 | `stall_recheck_feed` | Free read of the Recheck feed v2 — hash-chained envelopes with a `since_seq` cursor | free |
 
-Coverage: all 53 StallRow routes priced under $5 (live discovery,
-2026-12-10), plus free balance/feed reads. $5-and-up prepaid pass
-purchases are not included in this wrapper.
+Coverage: 30 of StallRow's 31 priced routes (2026-12-11 route prune),
+plus free balance/feed reads. The $5 Fleet Pass purchase is not
+included in this wrapper.
 
 Verdicts are automated checks over public data — sanctions screens,
 catalog history, chain reads — with the evidence attached. A flag is a
@@ -101,10 +97,10 @@ charges above the spend guard are likewise refused before signing.
 ## The service being wrapped
 
 ```
-POST https://stall-row.verdictrow.com/v1/pre-trade-guard
-{"pay_to": "0x…", "resource": "https://seller.example/v1/thing"}
-→ 200 {"verdict": "PROCEED", "risk_score": 10, "reasons": [...],
-       "evidence": {...}}
+POST https://stall-row.verdictrow.com/v1/company-lookup
+{"query": "Apple Inc.", "country": "US"}
+→ 200 {"query": "Apple Inc.", "status": "matched", "confidence": 0.96,
+       "company": {"name": "Apple Inc.", "cik": 320193, "ticker": "AAPL", ...}, ...}
 ```
 
 The schemas in `src/stall_row_mcp/schemas.py` are copied verbatim from
@@ -127,43 +123,24 @@ production on 2026-10-27.
 
 MIT
 
-## Additional routes (live discovery, verified 2026-12-10)
+## Additional routes
 
 | Tool | Route | Price |
 |---|---|---|
 | `stall_counterparty_report` | `POST /v1/counterparty-report` | $0.1 |
-| `stall_counterparty_report_deep` | `POST /v1/counterparty-report/deep` | $0.25 |
-| `stall_counterparty_report_refresh` | `POST /v1/counterparty-report/refresh` | $0.05 |
-| `stall_counterparty_report_batch` | `POST /v1/counterparty-report/batch` | $0.5 |
 | `stall_counterparty_watch` | `POST /v1/counterparty-watch` | $0.03 |
 | `stall_sanctions_check` | `POST /v1/sanctions-check` | $0.03 |
 | `stall_wallet_ping` | `POST /v1/wallet-ping` | $0.005 |
 | `stall_liquidity_check` | `POST /v1/liquidity-check` | $0.03 |
 | `stall_pre_trade_pack` | `POST /v1/pre-trade-pack` | $0.1 |
 | `stall_due_diligence_pack` | `POST /v1/due-diligence-pack` | $0.1 |
-| `stall_grade_my_stall` | `POST /v1/grade-my-stall` | $0.005 |
 | `stall_receipt_verify` | `POST /v1/receipt-verify` | $0.002 |
-| `stall_flagged_paytos` | `POST /v1/flagged-paytos` | $0.005 |
-| `stall_agent_card_verify` | `POST /v1/agent-card-verify` | $0.005 |
 | `stall_video_details` | `POST /v1/video-details` | $0.005 |
 | `stall_video_transcript` | `POST /v1/video-transcript` | $0.005 |
-| `stall_page_metadata` | `POST /v1/page-metadata` | $0.005 |
-| `stall_feed_digest` | `POST /v1/feed-digest` | $0.01 |
-| `stall_url_unshorten` | `POST /v1/url-unshorten` | $0.005 |
-| `stall_tube_search_batch` | `POST /v1/tube-search/batch` | $0.03 |
-| `stall_page_to_markdown_batch` | `POST /v1/page-to-markdown/batch` | $0.03 |
-| `stall_repo_readme` | `POST /v1/repo-readme` | $0.005 |
-| `stall_recheck_plus` | `POST /v1/recheck/plus` | $0.03 |
-| `stall_alert_pack` | `POST /v1/alert-pack` | $0.1 |
-| `stall_watch_subscription` | `POST /v1/watch-subscription` | $0.3 |
 | `stall_index_history` | `POST /v1/index/history` | $0.01 |
-| `stall_orchestrate_deep` | `POST /v1/orchestrate/deep` | $0.25 |
 | `stall_fleet_check` | `POST /v1/fleet-check` | $0.03 |
 | `stall_fleet_check_pack` | `POST /v1/fleet-check/pack` | $0.1 |
-| `stall_physical` | `POST /v1/physical` | $0.03 |
 | `stall_payto_pin_verify` | `POST /v1/payto-pin/verify` | $0.01 |
-| `stall_toolkit_pack` | `POST /v1/toolkit/pack` | $0.1 |
-| `stall_ledger_dataset` | `POST /v1/ledger-dataset` | $0.03 |
 | `stall_ledger_dataset_full` | `POST /v1/ledger-dataset/full` | $0.1 |
 
-Default host is the verdictrow.com name; each route's spend guard defaults to its live price. Sub-$5 pack tools buy a balance when called with a signer configured — review before enabling a signer.
+Default host is the verdictrow.com name; each route's spend guard defaults to its live price. Pack tools buy a balance when called with a signer configured — review before enabling a signer.

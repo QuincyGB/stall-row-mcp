@@ -89,16 +89,6 @@ def run_wallet_verdict(address: str, client: StallRowClient | None = None) -> di
     return _wrap(lambda c: c.wallet_verdict(address), client)
 
 
-def run_pre_trade_guard(
-    pay_to: str,
-    amount: int | None = None,
-    network: str | None = None,
-    resource: str | None = None,
-    client: StallRowClient | None = None,
-) -> dict:
-    return _wrap(lambda c: c.pre_trade_guard(pay_to, amount, network, resource), client)
-
-
 def run_tube_search(
     query: str, max_results: int | None = None, client: StallRowClient | None = None
 ) -> dict:
@@ -125,14 +115,6 @@ def run_card_smith(
     return _wrap(lambda c: c.card_smith(mode, **fields), client)
 
 
-def run_job_scout(
-    capabilities: list | None = None,
-    limit: int | None = None,
-    client: StallRowClient | None = None,
-) -> dict:
-    return _wrap(lambda c: c.job_scout(capabilities, limit), client)
-
-
 def run_recheck(
     url: str,
     watch_id: str | None = None,
@@ -140,19 +122,6 @@ def run_recheck(
     client: StallRowClient | None = None,
 ) -> dict:
     return _wrap(lambda c: c.recheck(url, watch_id, pack_id), client)
-
-
-def run_index_changes(
-    resource_contains: str | None = None,
-    pay_to: str | None = None,
-    service_name: str | None = None,
-    limit: int | None = None,
-    client: StallRowClient | None = None,
-) -> dict:
-    return _wrap(
-        lambda c: c.index_changes(resource_contains, pay_to, service_name, limit),
-        client,
-    )
 
 
 def run_orchestrate(
@@ -167,33 +136,14 @@ def run_orchestrate(
     )
 
 
-def run_sign_read(
-    url: str,
-    declared_method: str | None = None,
-    declared_amount: str | None = None,
-    declared_pay_to: str | None = None,
-    declared_network: str | None = None,
-    client: StallRowClient | None = None,
-) -> dict:
-    return _wrap(
-        lambda c: c.sign_read(
-            url, declared_method, declared_amount, declared_pay_to, declared_network
-        ),
-        client,
-    )
-
-
-def run_score_book(
-    url: str | None = None,
-    origin: str | None = None,
-    pay_to: str | None = None,
-    client: StallRowClient | None = None,
-) -> dict:
-    return _wrap(lambda c: c.score_book(url, origin, pay_to), client)
-
-
 def run_guard(url: str, client: StallRowClient | None = None) -> dict:
     return _wrap(lambda c: c.guard(url), client)
+
+
+def run_company_lookup(
+    query: str, country: str | None = None, client: StallRowClient | None = None
+) -> dict:
+    return _wrap(lambda c: c.company_lookup(query, country), client)
 
 
 def run_recheck_feed(
@@ -210,12 +160,8 @@ def run_recheck_pack(url: str, client: StallRowClient | None = None) -> dict:
     return _wrap(lambda c: c.recheck_pack(url), client)
 
 
-
-
 def run_recheck_pack_balance(pack_id: str, client: StallRowClient | None = None) -> dict:
     return _wrap(lambda c: c.recheck_pack_balance(pack_id), client)
-
-
 
 
 # --- MCP tools ---------------------------------------------------------------
@@ -304,38 +250,6 @@ def stall_wallet_verdict(address: str) -> dict[str, Any]:
     checks — a match is a lead to review, not proof of wrongdoing.
     """
     return run_wallet_verdict(address)
-
-
-@mcp.tool(
-    annotations=ToolAnnotations(
-        readOnlyHint=True,
-        destructiveHint=False,
-        idempotentHint=True,
-        openWorldHint=True,
-    )
-)
-def stall_pre_trade_guard(
-    pay_to: str,
-    amount: int | None = None,
-    network: str | None = None,
-    resource: str | None = None,
-) -> dict[str, Any]:
-    """Screen an x402 payTo BEFORE paying it ($0.005).
-
-    Calls StallRow POST /v1/pre-trade-guard. Combines the Verdict Index
-    listing history (first-seen, payTo rotations), a sanctions screen
-    and wallet facts into a PROCEED / CAUTION / ABORT verdict with
-    reasons. Hard-aborts on a sanctions match or when the named
-    resource's catalogued payTo differs from the one presented. Legs
-    that could not be evaluated cap the verdict at CAUTION and say so.
-
-    Args:
-        pay_to: The 0x address about to be paid.
-        amount: Optional amount in USDC micro-units about to be paid.
-        network: Optional CAIP-2 network (default eip155:8453).
-        resource: Optional URL of the x402 resource being bought.
-    """
-    return run_pre_trade_guard(pay_to, amount, network, resource)
 
 
 @mcp.tool(
@@ -438,26 +352,6 @@ def stall_card_smith(
         openWorldHint=True,
     )
 )
-def stall_job_scout(
-    capabilities: list[str] | None = None, limit: int | None = None
-) -> dict[str, Any]:
-    """Digest of open agent jobs, filtered by capability ($0.03).
-
-    Calls StallRow POST /v1/job-scout: currently open agent jobs from
-    the marketplaces the fleet sweeps daily, sorted by budget, with a
-    stale flag when the snapshot ages past 24 hours.
-    """
-    return run_job_scout(capabilities, limit)
-
-
-@mcp.tool(
-    annotations=ToolAnnotations(
-        readOnlyHint=True,
-        destructiveHint=False,
-        idempotentHint=True,
-        openWorldHint=True,
-    )
-)
 def stall_recheck(
     url: str, watch_id: str | None = None, pack_id: str | None = None
 ) -> dict[str, Any]:
@@ -468,31 +362,6 @@ def stall_recheck(
     otherwise it is $0.005 per check.
     """
     return run_recheck(url, watch_id, pack_id)
-
-
-@mcp.tool(
-    annotations=ToolAnnotations(
-        readOnlyHint=True,
-        destructiveHint=False,
-        idempotentHint=True,
-        openWorldHint=True,
-    )
-)
-def stall_index_changes(
-    resource_contains: str | None = None,
-    pay_to: str | None = None,
-    service_name: str | None = None,
-    limit: int | None = None,
-) -> dict[str, Any]:
-    """Verdict Index: the CDP Bazaar catalog changelog ($0.03).
-
-    Calls StallRow POST /v1/index/changes: the diff between the two
-    newest full-catalog snapshots (price, asset, network, payTo,
-    description, service name), with added/removed resources counted.
-    Snapshots refresh about every 6 hours. Optional filters:
-    resource_contains, pay_to, service_name, limit.
-    """
-    return run_index_changes(resource_contains, pay_to, service_name, limit)
 
 
 @mcp.tool(
@@ -518,64 +387,6 @@ def stall_orchestrate(
     failed leg is marked in the report, not hidden.
     """
     return run_orchestrate(address, service_url, listing_url, chain)
-
-
-@mcp.tool(
-    annotations=ToolAnnotations(
-        readOnlyHint=True,
-        destructiveHint=False,
-        idempotentHint=True,
-        openWorldHint=True,
-    )
-)
-def stall_sign_read(
-    url: str,
-    declared_method: str | None = None,
-    declared_amount: str | None = None,
-    declared_pay_to: str | None = None,
-    declared_network: str | None = None,
-) -> dict[str, Any]:
-    """Read one x402 endpoint's 402 sign: parse + SDK verdict ($0.01).
-
-    Calls StallRow POST /v1/sign-read. Parses both challenge wire
-    formats (v2 PAYMENT-REQUIRED header, v1 JSON body) and returns
-    every accept normalized (scheme, network, asset, amount atomic
-    and exact decimal, payTo), malformed fields named, plus Python
-    and TypeScript x402 SDK compatibility verdicts. Pass your
-    catalogue entry (declared_method / declared_amount /
-    declared_pay_to / declared_network) and every disagreement with
-    the live sign is reported as a mismatch. The probe is unpaid; an
-    unreachable or non-402 target is a delivered report, not an error.
-    """
-    return run_sign_read(
-        url, declared_method, declared_amount, declared_pay_to, declared_network
-    )
-
-
-@mcp.tool(
-    annotations=ToolAnnotations(
-        readOnlyHint=True,
-        destructiveHint=False,
-        idempotentHint=True,
-        openWorldHint=True,
-    )
-)
-def stall_score_book(
-    url: str | None = None,
-    origin: str | None = None,
-    pay_to: str | None = None,
-) -> dict[str, Any]:
-    """Track record for one resource, origin, or payTo ($0.01).
-
-    Calls StallRow POST /v1/score-book. Aggregated from StallRow's
-    own stores (Recheck history + Verdict Index snapshots): check
-    counts by outcome, first/last seen, distinct prices and payTos
-    the live sign has carried, price/payTo change counts, current
-    fingerprint, catalogue presence. Exactly one of url / origin /
-    pay_to per call. Probes nothing — a target with no record
-    answers found=false.
-    """
-    return run_score_book(url, origin, pay_to)
 
 
 @mcp.tool(
@@ -644,8 +455,6 @@ def stall_recheck_pack(url: str) -> dict[str, Any]:
     return run_recheck_pack(url)
 
 
-
-
 @mcp.tool(
     annotations=ToolAnnotations(
         readOnlyHint=True,
@@ -660,8 +469,6 @@ def stall_recheck_pack_balance(pack_id: str) -> dict[str, Any]:
     Calls StallRow POST /v1/recheck/pack-balance (no charge).
     """
     return run_recheck_pack_balance(pack_id)
-
-
 
 
 def run_route(path: str, body: dict, client: StallRowClient | None = None) -> dict[str, Any]:
@@ -684,55 +491,6 @@ def stall_counterparty_report(pay_to: str, token_address: str | None = None, cha
     if resource is not None:
         body['resource'] = resource
     return run_route('/v1/counterparty-report', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_counterparty_report_deep(pay_to: str, token_address: str | None = None, chain: str | None = None, service_url: str | None = None, listing_url: str | None = None, resource: str | None = None) -> dict[str, Any]:
-    'POST /v1/counterparty-report/deep ($0.25 USDC on Base via x402). Counterparty Report, full tier — everything the standard report has (wallet snapshot, dual-source flag screen, Verdict Index history, plus named fleet legs) on base (default), ethereum, or solana, plus wallet age and funding sources, links to flagged counterparty wallets in the sampled transfers, and rug-history signals derived only from the legs read. Coverage windows are stated in the response. Use this when an agent needs the deepest one-call read on a seller before a large commitment.'
-    body: dict[str, Any] = {"pay_to": pay_to}
-    if token_address is not None:
-        body['token_address'] = token_address
-    if chain is not None:
-        body['chain'] = chain
-    if service_url is not None:
-        body['service_url'] = service_url
-    if listing_url is not None:
-        body['listing_url'] = listing_url
-    if resource is not None:
-        body['resource'] = resource
-    return run_route('/v1/counterparty-report/deep', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
-def stall_counterparty_report_refresh(pay_to: str, token_address: str | None = None, chain: str | None = None, service_url: str | None = None, listing_url: str | None = None, resource: str | None = None) -> dict[str, Any]:
-    "POST /v1/counterparty-report/refresh ($0.05 USDC on Base via x402). Counterparty Report refresh — the standard report at half price ($0.05 instead of $0.10) for a buyer who bought a counterparty report (standard or deep) for the SAME payTo within the last 7 days, on any chain (base, ethereum, solana). Eligibility keys on the payer wallet behind the payment, from the stall's purchase ledger; an ineligible call answers 403 and does not settle, and a delivered refresh restarts the window. Use this when re-verifying a known seller before a repeat payment."
-    body: dict[str, Any] = {"pay_to": pay_to}
-    if token_address is not None:
-        body['token_address'] = token_address
-    if chain is not None:
-        body['chain'] = chain
-    if service_url is not None:
-        body['service_url'] = service_url
-    if listing_url is not None:
-        body['listing_url'] = listing_url
-    if resource is not None:
-        body['resource'] = resource
-    return run_route('/v1/counterparty-report/refresh', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_counterparty_report_batch(pay_tos: list, token_address: str | None = None, chain: str | None = None, service_url: str | None = None, listing_url: str | None = None) -> dict[str, Any]:
-    'POST /v1/counterparty-report/batch ($0.5 USDC on Base via x402). Batch Counterparty Report — one standard Counterparty Report per wallet for up to 10 wallets on one chain (base by default, or ethereum, or solana) in one call at a flat $0.50: the volume price, $0.05 per report against the $0.10 single. Reports run concurrently; a wallet whose report totally fails is marked failed in its own slot and the rest still deliver, and only a total failure charges nothing. Use this when an agent screens a whole seller shortlist before choosing who to pay.'
-    body: dict[str, Any] = {"pay_tos": pay_tos}
-    if token_address is not None:
-        body['token_address'] = token_address
-    if chain is not None:
-        body['chain'] = chain
-    if service_url is not None:
-        body['service_url'] = service_url
-    if listing_url is not None:
-        body['listing_url'] = listing_url
-    return run_route('/v1/counterparty-report/batch', body)
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
@@ -782,37 +540,10 @@ def stall_due_diligence_pack(wallet: str, token: str | None = None) -> dict[str,
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_grade_my_stall(resource_url: str, pay_to: str | None = None) -> dict[str, Any]:
-    "POST /v1/grade-my-stall ($0.005 USDC on Base via x402). Grade My Stall — a seller-side report card for one x402 resource: a live unpaid probe (does it answer 402 with a parseable challenge?), the description measured against the 500-character limit, CDP listing presence in the newest catalog snapshot, Settled's record, x402scan ownership, and payTo consistency across sources. Checks that cannot be performed report unverified rather than a guessed value. Use this when you run a stall and want to know how buyers' tools see it."
-    body: dict[str, Any] = {"resource_url": resource_url}
-    if pay_to is not None:
-        body['pay_to'] = pay_to
-    return run_route('/v1/grade-my-stall', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 def stall_receipt_verify(tx_hash: str) -> dict[str, Any]:
     "POST /v1/receipt-verify ($0.002 USDC on Base via x402). Receipt Verifier — a Base transaction hash in, a verified receipt out: payer, payTo and amount from the USDC Transfer log, asset and network, settled status and confirmations. When the payTo is this fleet's own and the amount matches a priced route, routes at that price are listed as candidates — an amount alone is not proof of which route was called. Unknown transactions error honestly, unsettled. Use this when someone claims they paid and you want the chain's version. Base only."
     body: dict[str, Any] = {"tx_hash": tx_hash}
     return run_route('/v1/receipt-verify', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_flagged_paytos() -> dict[str, Any]:
-    "POST /v1/flagged-paytos ($0.005 USDC on Base via x402). Bad-payTo Registry Feed — the currently flagged payTos, each with its evidence: every address in the bundled OFAC SDN snapshot, payTos the newest catalog snapshot pair shows rotated away from live listings, and payTos of listings that vanished between snapshots. Built from the same two sources the Pre-Trade Guard screens against. No entry without evidence; entry and evidence caps are stated openly. Use this when a router or guard wants the fleet's current avoid-list in one cheap call."
-    body: dict[str, Any] = {}
-    return run_route('/v1/flagged-paytos', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_agent_card_verify(agent_id: int | None = None, agent_url: str | None = None) -> dict[str, Any]:
-    "POST /v1/agent-card-verify ($0.005 USDC on Base via x402). Agent-Card Verifier — an ERC-8004 agent id or an agent.json URL in; the card is fetched and checked against live reality: declared endpoints probed unpaid (402 is correct for a paid service), challenge payTos compared with the card's declared wallets, declared prices with live challenge amounts. Undeclared fields report not_checked rather than a guessed value; an unreachable card errors honestly, unsettled. Use this when an agent's card claims more than its endpoints do."
-    body: dict[str, Any] = {}
-    if agent_id is not None:
-        body['agent_id'] = agent_id
-    if agent_url is not None:
-        body['agent_url'] = agent_url
-    return run_route('/v1/agent-card-verify', body)
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
@@ -836,99 +567,6 @@ def stall_video_transcript(video: str, lang: str | None = None, pack_id: str | N
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_page_metadata(url: str) -> dict[str, Any]:
-    "POST /v1/page-metadata ($0.005 USDC on Base via x402). One web page's declared metadata in one call: title, description, canonical URL, OpenGraph and Twitter card fields, document language, favicon, the h1/h2 heading outline, and word count — fetched through the same SSRF-guarded pipeline as page-to-markdown. Use this when an agent needs a page's identity and shape before deciding whether the full content is worth fetching."
-    body: dict[str, Any] = {"url": url}
-    return run_route('/v1/page-metadata', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_feed_digest(url: str, max_items: int | None = None, pack_id: str | None = None) -> dict[str, Any]:
-    "POST /v1/feed-digest ($0.01 USDC on Base via x402). One RSS or Atom feed digested in one call: the feed's title, link and description, its newest items (title, link, publish date, author, summary) in one normalized shape across RSS 2.0, Atom and RDF, plus a ready-to-read Markdown digest of the same items. Pays per call or with one Toolkit Pack credit. Use this when an agent monitors a feed inside a workflow and wants the items, not a parser project."
-    body: dict[str, Any] = {"url": url}
-    if max_items is not None:
-        body['max_items'] = max_items
-    if pack_id is not None:
-        body['pack_id'] = pack_id
-    return run_route('/v1/feed-digest', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_url_unshorten(url: str) -> dict[str, Any]:
-    "POST /v1/url-unshorten ($0.005 USDC on Base via x402). The full redirect chain of one URL, walked server-side: every hop's URL and status, the final URL, its status and content type. Each hop is SSRF-checked before it is fetched, and the trace is the delivery — a final 404 still resolves honestly. Use this when an agent needs to know where a short or wrapped link really goes before trusting or fetching it."
-    body: dict[str, Any] = {"url": url}
-    return run_route('/v1/url-unshorten', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_tube_search_batch(queries: list, max_results: int | None = None, duration: str | None = None, uploaded_within: str | None = None, channel: str | None = None) -> dict[str, Any]:
-    'POST /v1/tube-search/batch ($0.03 USDC on Base via x402). Up to 10 YouTube searches in one call, each with its own result list in the /v1/tube-search shape, filters included; a query that fails is reported in its own entry instead of failing the batch, and the batch only fails when every query does. Pack credits are not accepted on batch routes. Use this when an agent sweeps many searches at once instead of paying settlement overhead on every single search.'
-    body: dict[str, Any] = {"queries": queries}
-    if max_results is not None:
-        body['max_results'] = max_results
-    if duration is not None:
-        body['duration'] = duration
-    if uploaded_within is not None:
-        body['uploaded_within'] = uploaded_within
-    if channel is not None:
-        body['channel'] = channel
-    return run_route('/v1/tube-search/batch', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_page_to_markdown_batch(urls: list) -> dict[str, Any]:
-    'POST /v1/page-to-markdown/batch ($0.03 USDC on Base via x402). Up to 10 page conversions in one call, each fetched and converted exactly as /v1/page-to-markdown (reader-proxy fallback included); a URL that fails is reported in its own entry instead of failing the batch, and the batch only fails when every URL does. Pack credits are not accepted on batch routes. Use this when an agent reads pages in bulk instead of paying settlement overhead on every fetch.'
-    body: dict[str, Any] = {"urls": urls}
-    return run_route('/v1/page-to-markdown/batch', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_repo_readme(repo: str) -> dict[str, Any]:
-    "POST /v1/repo-readme ($0.005 USDC on Base via x402). One GitHub repository's README as Markdown, with its path, size and truncation state: the document an agent actually needs before depending on a project, fetched from the GitHub API with no key. Takes 'owner/name' or a github.com URL. Use this when Repo Vitals scored a repo and the agent needs to read what the project says it does, not just how it scores."
-    body: dict[str, Any] = {"repo": repo}
-    return run_route('/v1/repo-readme', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
-def stall_recheck_plus(url: str, watch_id: str | None = None) -> dict[str, Any]:
-    "POST /v1/recheck/plus ($0.03 USDC on Base via x402). Recheck Plus — everything Recheck does (probe one x402 resource or page WITHOUT paying it: BASELINE / UNCHANGED / CHANGED with a diff) PLUS a funding-source trace for the wallet behind the target: the payTo from the check's own fingerprint, its first funders and major inbound sources from sampled transfers, both flag sources cited. A non-x402 target's trace answers not_applicable; the check still delivers. Use this when a changed endpoint also needs a who-funds-this-wallet answer in one call."
-    body: dict[str, Any] = {"url": url}
-    if watch_id is not None:
-        body['watch_id'] = watch_id
-    return run_route('/v1/recheck/plus', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
-def stall_alert_pack(target_kind: str, target: str, webhook_url: str | None = None, email: str | None = None, payer: str | None = None) -> dict[str, Any]:
-    "POST /v1/alert-pack ($0.1 USDC on Base via x402). Alert Pack — pay once ($0.10) for 10 change alerts on ONE watched wallet or token, delivered by the Verdict Index subscription machinery: each new catalog snapshot (about every 6 hours) is diffed under the pack's filter, the first evaluation is a silent baseline, and each later change event consumes one alert — pushed to your webhook when registered and always recorded for the free read at POST /v1/alert-pack/balance. Expires in 90 days. Use this when an agent wants a finite alert budget."
-    body: dict[str, Any] = {"target_kind": target_kind, "target": target}
-    if webhook_url is not None:
-        body['webhook_url'] = webhook_url
-    if email is not None:
-        body['email'] = email
-    if payer is not None:
-        body['payer'] = payer
-    return run_route('/v1/alert-pack', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
-def stall_watch_subscription(watch_kind: str, target: str, chain: str | None = None, interval_hours: int | None = None, webhook_url: str | None = None, email: str | None = None, payer: str | None = None) -> dict[str, Any]:
-    "POST /v1/watch-subscription ($0.3 USDC on Base via x402). Watch Subscription — pay once ($0.30) for 10 recurring checks of one target: 'contract' (LockSmith contract-watch), 'approval' (approval-watch) or 'verdict' (verdict-watch), each at the $0.03 one-shot list price, prepaid. First check baselines free; later checks run every interval_hours (1–168, default 24); only a CHANGED check is delivered — webhook plus free poll read at POST /v1/watch-subscription/status. 90-day expiry. Use this when an agent wants a contract, wallet or token watched."
-    body: dict[str, Any] = {"watch_kind": watch_kind, "target": target}
-    if chain is not None:
-        body['chain'] = chain
-    if interval_hours is not None:
-        body['interval_hours'] = interval_hours
-    if webhook_url is not None:
-        body['webhook_url'] = webhook_url
-    if email is not None:
-        body['email'] = email
-    if payer is not None:
-        body['payer'] = payer
-    return run_route('/v1/watch-subscription', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 def stall_index_history(resource: str | None = None, resource_contains: str | None = None, origin: str | None = None, pay_to: str | None = None, service_name: str | None = None, network: str | None = None, catalogue: str | None = None, limit: int | None = None) -> dict[str, Any]:
     "POST /v1/index/history ($0.01 USDC on Base via x402). Verdict Index History — the CDP Bazaar catalog as a time series across ALL retained snapshots: first-seen, delisted, relisted, and price/payTo/contract changes per route, filterable by resource, origin, payTo, service name, network, or catalogue. The payload states the earliest snapshot actually held, and reports depth only as held. Standing queries fund from a Fleet Pass at this same $0.01. Use this when an inspector needs a route's history, not just its latest diff."
     body: dict[str, Any] = {}
@@ -949,17 +587,6 @@ def stall_index_history(resource: str | None = None, resource_contains: str | No
     if limit is not None:
         body['limit'] = limit
     return run_route('/v1/index/history', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_orchestrate_deep(address: str, service_url: str, listing_url: str, chain: str | None = None, pay_to: str | None = None) -> dict[str, Any]:
-    "POST /v1/orchestrate/deep ($0.25 USDC on Base via x402). Orchestrate Deep — the premium combined answer ($0.25): every stall's check on one target — Token Verdict, RouteVerdict, LockSmith, ListSmith, PLUS the full Counterparty Report on the counterparty wallet (dual-source flag screen included) — composed into ONE overall verdict (AVOID / CAUTION / PROCEED) with reasons listed. Failed legs are marked and cap the verdict at CAUTION; only a total failure charges nothing. Use this when an agent wants the fleet's deepest single receipt."
-    body: dict[str, Any] = {"address": address, "service_url": service_url, "listing_url": listing_url}
-    if chain is not None:
-        body['chain'] = chain
-    if pay_to is not None:
-        body['pay_to'] = pay_to
-    return run_route('/v1/orchestrate/deep', body)
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
@@ -992,21 +619,6 @@ def stall_fleet_check_pack(resources: list | None = None, origins: list | None =
     return run_route('/v1/fleet-check/pack', body)
 
 
-
-
-
-
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
-def stall_physical(url: str, watch_id: str | None = None) -> dict[str, Any]:
-    "POST /v1/physical ($0.03 USDC on Base via x402). Inspector Physical — the full pre-pay workup for one x402 resource in ONE $0.03 call (the singles sum to $0.075): Sign Reader's challenge report, Score Book's track record, Guard's PROCEED/CAUTION/ABORT verdict as the headline, and a Recheck that probes and records the target (BASELINE/UNCHANGED/CHANGED, in the public feed). No RouteVerdict leg. Bad targets are delivered reports; only SSRF refusals are 422. Use this when your agent wants one endpoint's complete picture before paying it."
-    body: dict[str, Any] = {"url": url}
-    if watch_id is not None:
-        body['watch_id'] = watch_id
-    return run_route('/v1/physical', body)
-
-
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
 def stall_payto_pin_verify(pin_id: str | None = None, url: str | None = None, secret: str | None = None, webhook_url: str | None = None) -> dict[str, Any]:
     "POST /v1/payto-pin/verify ($0.01 USDC on Base via x402). PayTo Pin Verify — check one pinned x402 route against its first-seen payTo set: a fresh unpaid probe compares the live payTo set with the pin's hash-committed baseline, answering MATCH, MOVED with before/after sets, or ROUTE_GONE as a delivered report. A swap fires one signed PAYTO_MOVED webhook per distinct new set. Pins are created free at POST /v1/payto-pin. Use this when catching a payTo swap before paying the route again matters."
@@ -1022,25 +634,22 @@ def stall_payto_pin_verify(pin_id: str | None = None, url: str | None = None, se
     return run_route('/v1/payto-pin/verify', body)
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
-def stall_toolkit_pack() -> dict[str, Any]:
-    'POST /v1/toolkit/pack ($0.1 USDC on Base via x402). Toolkit Pack — one $0.10 payment buys 125 prepaid calls ($0.0008 each instead of the $0.01 singles) spendable on Sign Reader, Score Book, Guard, Tube Search, Page to Markdown, or Video Details in any mix, good for 90 days. Spend via pack_id (body or X-Toolkit-Pack header) on those routes; read the balance free at POST /v1/toolkit/pack-balance. An exhausted pack returns 402 rather than charging per call. Use this when your agent runs these tools regularly.'
-    body: dict[str, Any] = {}
-    return run_route('/v1/toolkit/pack', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
-def stall_ledger_dataset() -> dict[str, Any]:
-    "POST /v1/ledger-dataset ($0.03 USDC on Base via x402). Ledger Dataset (summary) — per-origin rollup of the fleet's x402 observation ledger (Recheck history + held CDP snapshots + the committed patrol snapshot): routes, checks, change/recovery counts, patrol open defects and recoveries by class, last-seen times, provenance. Observation data only — no operator contacts. Use this when you want the town-wide state of the x402 catalogue before buying the full per-route pull."
-    body: dict[str, Any] = {}
-    return run_route('/v1/ledger-dataset', body)
-
-
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 def stall_ledger_dataset_full() -> dict[str, Any]:
     "POST /v1/ledger-dataset/full ($0.1 USDC on Base via x402). Ledger Dataset (full) — every route in the fleet's x402 observation ledger: observed/listed terms, latest status, check/change/recovery counts, derived defect class, catalogue listing + usage counters, and its patrol block (open defect by class, first/last seen; or recovery + receipt id), plus the per-origin rollup and provenance. Sources: Recheck history, held CDP + patrol snapshots; observation data only. Use this when you need route-level state for monitoring, grading, or dataset work."
     body: dict[str, Any] = {}
     return run_route('/v1/ledger-dataset/full', body)
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
+def stall_company_lookup(query: str, country: str | None = None) -> dict[str, Any]:
+    """POST /v1/company-lookup ($0.03 USDC on Base via x402). Company Lookup — resolve one company name, ticker, CIK, or LEI against SEC EDGAR, GLEIF LEI records, Wikidata, and OpenAlex: legal name, LEI, CIK, ticker, jurisdiction, status, industry, and description, with a stated confidence score and per-source status. Ambiguous and no-match answers are plain, never invented. Use this when an agent must identify a company before research or diligence. Handler errors unsettled.
+
+    Args:
+        query: Company name, ticker, SEC CIK, or LEI.
+        country: Optional 2-letter country code.
+    """
+    return run_company_lookup(query, country)
 
 
 def main() -> None:

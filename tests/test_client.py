@@ -4,7 +4,7 @@ at test time. No key material lives in this repo, and no test touches
 the network or spends anything.
 
 The 402 fixtures are real: captured from unpaid probes of production on
-2026-10-27 (wallet-verdict and pre-trade-guard). The response fixtures
+2026-10-27 (wallet-verdict). The response fixtures
 are the service's own published output examples.
 """
 
@@ -30,15 +30,11 @@ from stall_row_mcp.client import (
     parse_payment_required,
     select_requirement,
 )
-from stall_row_mcp.server import run_pre_trade_guard, run_wallet_verdict
+from stall_row_mcp.server import run_company_lookup, run_wallet_verdict
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CHALLENGE = json.loads((FIXTURES / "payment_required.json").read_text())
-GUARD_CHALLENGE = json.loads(
-    (FIXTURES / "pre_trade_guard_payment_required.json").read_text()
-)
 VERDICT = json.loads((FIXTURES / "wallet_verdict_example.json").read_text())
-GUARD = json.loads((FIXTURES / "pre_trade_guard_example.json").read_text())
 USDC_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
 PAY_TO = "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5"
 ADDR = "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5"
@@ -101,14 +97,12 @@ def test_parse_real_production_challenge():
 
 def test_route_prices_cover_all_paid_routes():
     # Mirrors the service's own PRICE_UNITS (app/config.py in stall-row).
-    assert ROUTE_PRICES["/v1/pre-trade-guard"] == 5_000
+    assert ROUTE_PRICES["/v1/company-lookup"] == 30_000
     assert ROUTE_PRICES["/v1/orchestrate"] == 100_000
     assert all(v < 5_000_000 for v in ROUTE_PRICES.values())
     assert not ({"/v1/fleet-pass", "/v1/fleet-pass-20", "/v1/entitlement-pass", "/v1/entitlement-pack"} & set(ROUTE_PRICES))
-    assert ROUTE_PRICES["/v1/sign-read"] == 10_000
-    assert ROUTE_PRICES["/v1/score-book"] == 10_000
     assert ROUTE_PRICES["/v1/guard"] == 10_000
-    assert len(ROUTE_PRICES) == 53
+    assert len(ROUTE_PRICES) == 30  # 31 priced routes minus the $5 Fleet Pass
 
 
 # --- no signer: structured error, never a payment ----------------------------
@@ -170,28 +164,6 @@ def test_paid_flow_signs_eip3009_and_retries():
     encoded = encode_typed_data(domain, TRANSFER_WITH_AUTHORIZATION_TYPES, message)
     recovered = Account.recover_message(encoded, signature=payload["payload"]["signature"])
     assert recovered == account.address
-
-
-def test_pre_trade_guard_paid_flow_uses_its_own_price():
-    account = Account.create()
-    ok = httpx.Response(
-        200,
-        headers={"payment-response": _receipt(account)},
-        json=GUARD,
-        request=_req(),
-    )
-    recorder = Recorder([challenge_response(GUARD_CHALLENGE), ok])
-    client = mock_client(recorder, account=account)
-
-    result = run_pre_trade_guard(PAY_TO, amount=20000, client=client)
-    assert result["verdict"] in ("PROCEED", "CAUTION", "ABORT")
-    # The first (unpaid) request carried the guard's input shape.
-    body = json.loads(recorder.requests[0].content)
-    assert body == {"pay_to": PAY_TO, "amount": 20000}
-    payload = json.loads(
-        base64.b64decode(recorder.requests[1].headers["PAYMENT-SIGNATURE"])
-    )
-    assert payload["accepted"]["amount"] == "5000"  # $0.005 guard price
 
 
 def test_spend_guard_refuses_above_route_price():
@@ -282,3 +254,34 @@ def test_build_authorization_window():
     assert auth["validBefore"] == str(1_000_000 + 300)
     assert auth["value"] == "20000"
     assert auth["to"] == PAY_TO
+
+
+def test_company_lookup_paid_flow_uses_its_own_price_and_body():
+    challenge = json.loads(json.dumps(CHALLENGE))
+    challenge["accepts"][0]["amount"] = "30000"  # $0.03
+    account = Account.create()
+    example = {"query": "Apple Inc.", "country": "US", "status": "matched",
+               "confidence": 0.96, "company": {"name": "Apple Inc."},
+               "candidates": [], "sources": [], "attribution": "test",
+               "limits": "test"}
+    ok = httpx.Response(200, headers={"payment-response": _receipt(account)},
+                        json=example, request=_req())
+    recorder = Recorder([challenge_response(challenge), ok])
+    client = mock_client(recorder, account=account)
+    result = run_company_lookup("Apple Inc.", "US", client=client)
+    assert result["status"] == "matched"
+    assert recorder.requests[0].url.path == "/v1/company-lookup"
+    assert json.loads(recorder.requests[0].content) == {"query": "Apple Inc.", "country": "US"}
+    payload = json.loads(base64.b64decode(recorder.requests[1].headers["PAYMENT-SIGNATURE"]))
+    assert payload["accepted"]["amount"] == "30000"
+
+
+def test_company_lookup_omits_country_and_guard_refuses_above_30000():
+    challenge = json.loads(json.dumps(CHALLENGE))
+    challenge["accepts"][0]["amount"] = "30001"
+    recorder = Recorder([challenge_response(challenge)])
+    client = mock_client(recorder, account=Account.create())
+    with pytest.raises(PaymentRequiredError):
+        client.company_lookup("Apple Inc.")
+    assert json.loads(recorder.requests[0].content) == {"query": "Apple Inc."}
+    assert len(recorder.requests) == 1
