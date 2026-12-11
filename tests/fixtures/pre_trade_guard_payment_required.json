@@ -2,7 +2,7 @@
  "x402Version": 2,
  "error": "Payment required",
  "resource": {
-  "url": "https://stall-row-production.up.railway.app/v1/pre-trade-guard",
+  "url": "https://stall-row.verdictrow.com/v1/pre-trade-guard",
   "description": "Pre-Trade Guard \u2014 before you pay an x402 listing, screen the payTo you are about to pay: its Verdict Index catalog history (first seen, payTo rotations, listings added or removed across the snapshots held), an OFAC SDN exact-match check, and the wallet's Base age and activity, combined into PROCEED, CAUTION, or ABORT with itemized reasons. Use this when an agent is about to pay a payTo it has never paid before.",
   "mimeType": "application/json",
   "serviceName": "stall-row",
@@ -21,7 +21,7 @@
    "network": "eip155:8453",
    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
    "amount": "5000",
-   "payTo": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+   "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
    "maxTimeoutSeconds": 300,
    "extra": {
     "name": "USD Coin",
@@ -37,16 +37,16 @@
      "method": "POST",
      "bodyType": "json",
      "body": {
-      "pay_to": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
-      "resource": "https://stall-row-production.up.railway.app/v1/wallet-verdict",
+      "pay_to": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
+      "resource": "https://stall-row.verdictrow.com/v1/wallet-verdict",
       "amount": 20000
      }
     },
     "output": {
      "type": "json",
      "example": {
-      "pay_to": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
-      "resource": "https://stall-row-production.up.railway.app/v1/wallet-verdict",
+      "pay_to": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
+      "resource": "https://stall-row.verdictrow.com/v1/wallet-verdict",
       "amount": 20000,
       "network": "eip155:8453",
       "verdict": "PROCEED",

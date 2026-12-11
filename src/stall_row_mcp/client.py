@@ -26,9 +26,10 @@ debugging a payment wants, and httpx.MockTransport keeps the whole flow
 testable without a network. Signing is local; the private key comes from
 the operator's own environment and never leaves the machine.
 
-This wrapper covers 20 of StallRow's priced routes from one host
-(the inspector toolkit — sign-read, score-book, guard — included),
-plus free reads (pack/pass balances and the Recheck feed v2). Each
+This wrapper covers StallRow's 53 sub-$5 priced routes from one host
+(the inspector toolkit — sign-read, score-book, guard — included;
+$5-and-up prepaid pass purchases are deliberately not wrapped),
+plus free reads (pack balance and the Recheck feed v2). Each
 route's spend guard
 defaults to that route's known price (ROUTE_PRICES, mirroring the
 service's own config); STALL_ROW_MAX_AMOUNT_UNITS can raise/lower the
@@ -50,7 +51,7 @@ import httpx
 from eth_account import Account
 from eth_account.signers.local import LocalAccount
 
-DEFAULT_BASE_URL = "https://stall-row-production.up.railway.app"
+DEFAULT_BASE_URL = "https://stall-row.verdictrow.com"
 
 # Known per-route prices in USDC micro-units (mirror of the service's
 # own PRICE_UNITS in QuincyGB/stall-row app/config.py). The spend guard
@@ -59,24 +60,57 @@ DEFAULT_BASE_URL = "https://stall-row-production.up.railway.app"
 ROUTE_PRICES: dict[str, int] = {
     "/v1/wallet-snapshot": 5_000,
     "/v1/allowance-audit": 5_000,
-    "/v1/tx-decoder": 2_000,
-    "/v1/gas-oracle": 1_000,
+    "/v1/tx-decoder": 5_000,
+    "/v1/gas-oracle": 5_000,
     "/v1/wallet-verdict": 20_000,
     "/v1/pre-trade-guard": 5_000,
-    "/v1/tube-search": 10_000,
-    "/v1/page-to-markdown": 10_000,
+    "/v1/counterparty-report": 100_000,
+    "/v1/counterparty-report/deep": 250_000,
+    "/v1/counterparty-report/refresh": 50_000,
+    "/v1/counterparty-report/batch": 500_000,
+    "/v1/counterparty-watch": 30_000,
+    "/v1/sanctions-check": 30_000,
+    "/v1/wallet-ping": 5_000,
+    "/v1/liquidity-check": 30_000,
+    "/v1/pre-trade-pack": 100_000,
+    "/v1/due-diligence-pack": 100_000,
+    "/v1/grade-my-stall": 5_000,
+    "/v1/receipt-verify": 2_000,
+    "/v1/flagged-paytos": 5_000,
+    "/v1/agent-card-verify": 5_000,
+    "/v1/tube-search": 5_000,
+    "/v1/page-to-markdown": 5_000,
+    "/v1/video-details": 5_000,
+    "/v1/video-transcript": 5_000,
+    "/v1/page-metadata": 5_000,
+    "/v1/feed-digest": 10_000,
+    "/v1/url-unshorten": 5_000,
+    "/v1/tube-search/batch": 30_000,
+    "/v1/page-to-markdown/batch": 30_000,
     "/v1/repo-vitals": 5_000,
-    "/v1/price-check": 50_000,
-    "/v1/card-smith": 100_000,
-    "/v1/job-scout": 50_000,
+    "/v1/repo-readme": 5_000,
+    "/v1/price-check": 30_000,
+    "/v1/card-smith": 30_000,
+    "/v1/job-scout": 30_000,
     "/v1/recheck": 5_000,
-    "/v1/index/changes": 100_000,
-    "/v1/orchestrate": 750_000,
-    "/v1/recheck/pack": 1_000_000,
-    "/v1/fleet-pass": 5_000_000,
+    "/v1/recheck/plus": 30_000,
+    "/v1/alert-pack": 100_000,
+    "/v1/watch-subscription": 300_000,
+    "/v1/index/changes": 30_000,
+    "/v1/index/history": 10_000,
+    "/v1/orchestrate": 100_000,
+    "/v1/orchestrate/deep": 250_000,
+    "/v1/recheck/pack": 100_000,
+    "/v1/fleet-check": 30_000,
+    "/v1/fleet-check/pack": 100_000,
     "/v1/sign-read": 10_000,
     "/v1/score-book": 10_000,
     "/v1/guard": 10_000,
+    "/v1/physical": 30_000,
+    "/v1/payto-pin/verify": 10_000,
+    "/v1/toolkit/pack": 100_000,
+    "/v1/ledger-dataset": 30_000,
+    "/v1/ledger-dataset/full": 100_000,
 }
 
 BASE_NETWORK = "eip155:8453"
@@ -310,7 +344,7 @@ class StallRowClient:
         response = self._http.post(url, json=body)
         if response.status_code == 200:
             # Served without payment (e.g. a recheck covered by a Recheck
-            # Pack balance, or a Fleet Pass debit) — take it.
+            # Pack balance) — take it.
             self.last_receipt = decode_receipt(response)
             return response.json()
         if response.status_code != 402:
@@ -348,6 +382,13 @@ class StallRowClient:
             raise StallRowError(paid.status_code, _safe_json(paid))
         self.last_receipt = decode_receipt(paid)
         return paid.json()
+
+    def call_route(self, path: str, body: dict) -> dict:
+        """POST one priced StallRow route in ROUTE_PRICES, capped at
+        that route's live price unless a global ceiling was set."""
+        if path not in ROUTE_PRICES:
+            raise ValueError(f"unknown StallRow route: {path}")
+        return self._call_paid(path, body)
 
     def _call_free(self, path: str, body: dict) -> dict:
         """POST one of the free balance reads (no payment flow)."""
@@ -506,8 +547,6 @@ class StallRowClient:
     def recheck_pack(self, url: str) -> dict:
         return self._call_paid("/v1/recheck/pack", {"url": url})
 
-    def fleet_pass(self) -> dict:
-        return self._call_paid("/v1/fleet-pass", {})
 
     # -- free reads ------------------------------------------------------------
 
@@ -559,8 +598,6 @@ class StallRowClient:
     def recheck_pack_balance(self, pack_id: str) -> dict:
         return self._call_free("/v1/recheck/pack-balance", {"pack_id": pack_id})
 
-    def fleet_pass_balance(self, pass_id: str) -> dict:
-        return self._call_free("/v1/fleet-pass/balance", {"pass_id": pass_id})
 
 
 def _safe_json(response: httpx.Response) -> Any:

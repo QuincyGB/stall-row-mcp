@@ -1,5 +1,5 @@
 """Server-level tests: every route is registered as a tool with the
-service's input fields, and the schemas module covers all 20 priced
+service's input fields, and the schemas module covers all 53 sub-$5 priced
 routes this wrapper sells."""
 
 from __future__ import annotations
@@ -22,10 +22,44 @@ EXPECTED_TOOLS = {
     "stall_tube_search", "stall_page_to_markdown", "stall_repo_vitals",
     "stall_price_check", "stall_card_smith", "stall_job_scout",
     "stall_recheck", "stall_index_changes", "stall_orchestrate",
-    "stall_recheck_pack", "stall_fleet_pass",
-    "stall_recheck_pack_balance", "stall_fleet_pass_balance",
+    "stall_recheck_pack",
+    "stall_recheck_pack_balance",
     "stall_sign_read", "stall_score_book", "stall_guard",
     "stall_recheck_feed",
+    "stall_counterparty_report",
+    "stall_counterparty_report_deep",
+    "stall_counterparty_report_refresh",
+    "stall_counterparty_report_batch",
+    "stall_counterparty_watch",
+    "stall_sanctions_check",
+    "stall_wallet_ping",
+    "stall_liquidity_check",
+    "stall_pre_trade_pack",
+    "stall_due_diligence_pack",
+    "stall_grade_my_stall",
+    "stall_receipt_verify",
+    "stall_flagged_paytos",
+    "stall_agent_card_verify",
+    "stall_video_details",
+    "stall_video_transcript",
+    "stall_page_metadata",
+    "stall_feed_digest",
+    "stall_url_unshorten",
+    "stall_tube_search_batch",
+    "stall_page_to_markdown_batch",
+    "stall_repo_readme",
+    "stall_recheck_plus",
+    "stall_alert_pack",
+    "stall_watch_subscription",
+    "stall_index_history",
+    "stall_orchestrate_deep",
+    "stall_fleet_check",
+    "stall_fleet_check_pack",
+    "stall_physical",
+    "stall_payto_pin_verify",
+    "stall_toolkit_pack",
+    "stall_ledger_dataset",
+    "stall_ledger_dataset_full",
 }
 
 

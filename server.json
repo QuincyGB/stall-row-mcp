@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "description": "MCP server for StallRow \u2014 the x402 utility row: wallet tools, verdicts, Pre-Trade Guard, the inspector toolkit (Sign Reader, Score Book, Guard), the Recheck feed, Verdict Index, packs (USDC on Base)",
+  "description": "StallRow x402 tools: 53 sub-$5 wallet, verdict and utility routes, USDC on Base",
   "name": "io.github.QuincyGB/stall-row-mcp",
   "packages": [
     {
@@ -39,7 +39,7 @@
       "transport": {
         "type": "stdio"
       },
-      "version": "0.1.2"
+      "version": "0.1.3"
     }
   ],
   "repository": {
@@ -47,5 +47,5 @@
     "url": "https://github.com/QuincyGB/stall-row-mcp"
   },
   "title": "StallRow",
-  "version": "0.1.2"
+  "version": "0.1.3"
 }

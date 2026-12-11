@@ -40,8 +40,8 @@ GUARD_CHALLENGE = json.loads(
 VERDICT = json.loads((FIXTURES / "wallet_verdict_example.json").read_text())
 GUARD = json.loads((FIXTURES / "pre_trade_guard_example.json").read_text())
 USDC_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
-PAY_TO = "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F"
-ADDR = "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F"
+PAY_TO = "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5"
+ADDR = "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5"
 
 
 def challenge_response(challenge: dict) -> httpx.Response:
@@ -102,12 +102,13 @@ def test_parse_real_production_challenge():
 def test_route_prices_cover_all_paid_routes():
     # Mirrors the service's own PRICE_UNITS (app/config.py in stall-row).
     assert ROUTE_PRICES["/v1/pre-trade-guard"] == 5_000
-    assert ROUTE_PRICES["/v1/orchestrate"] == 750_000
-    assert ROUTE_PRICES["/v1/fleet-pass"] == 5_000_000
+    assert ROUTE_PRICES["/v1/orchestrate"] == 100_000
+    assert all(v < 5_000_000 for v in ROUTE_PRICES.values())
+    assert not ({"/v1/fleet-pass", "/v1/fleet-pass-20", "/v1/entitlement-pass", "/v1/entitlement-pack"} & set(ROUTE_PRICES))
     assert ROUTE_PRICES["/v1/sign-read"] == 10_000
     assert ROUTE_PRICES["/v1/score-book"] == 10_000
     assert ROUTE_PRICES["/v1/guard"] == 10_000
-    assert len(ROUTE_PRICES) == 20
+    assert len(ROUTE_PRICES) == 53
 
 
 # --- no signer: structured error, never a payment ----------------------------
